@@ -92,3 +92,5 @@ El código y la documentación originales de Luis Andre Jiménez Castillo se dis
 Databricks Connect se instala por separado y se distribuye bajo la licencia de Databricks. [Databricks Connect](https://pypi.org/project/databricks-connect/)
 
 Para preparar cambios y ejecutar las pruebas locales, consulta las [guías de contribución](CONTRIBUTING.md).
+
+Prueba de contribución externa mediante fork.
