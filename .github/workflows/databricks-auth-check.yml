@@ -1,0 +1,87 @@
+name: Prueba de autenticación Databricks
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  verify-auth:
+    name: Verificar acceso al Workspace y al estado del Bundle
+    if: github.repository == 'luisandrejicastillo/fondo-mivivienda-analytics' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: databricks-deploy
+    timeout-minutes: 5
+    steps:
+      - name: Instalar Databricks CLI
+        uses: databricks/setup-cli@12452ad4003a2dd61d5a7cee30bc068f750a2e00 # v1.27.0
+        with:
+          version: '1.27.0'
+
+      - name: Comprobar autenticación PAT y leer el estado remoto
+        env:
+          DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+          DATABRICKS_AUTH_TYPE: pat
+          DATABRICKS_CONFIG_FILE: /dev/null
+        run: |
+          python3 - <<'PY'
+          import base64
+          import json
+          import os
+          import re
+          import subprocess
+          from urllib.parse import urlencode
+
+          if not os.environ.get("DATABRICKS_TOKEN", "").strip():
+              raise SystemExit("Falta el secreto DATABRICKS_TOKEN.")
+          if not re.fullmatch(
+              r"https://[a-z0-9-]+\.cloud\.databricks\.com/?",
+              os.environ.get("DATABRICKS_HOST", ""),
+          ):
+              raise SystemExit("DATABRICKS_HOST debe ser la URL HTTPS del Workspace.")
+
+          def read_json(args, error):
+              try:
+                  result = subprocess.run(
+                      ["databricks", *args, "--output", "json"],
+                      capture_output=True,
+                      stdin=subprocess.DEVNULL,
+                      check=True,
+                      timeout=30,
+                  )
+                  return json.loads(result.stdout)
+              except (OSError, subprocess.SubprocessError, ValueError):
+                  raise SystemExit(error) from None
+
+          identity = read_json(
+              ["current-user", "me"],
+              "No se pudo autenticar el PAT o conectar con el Workspace.",
+          )
+          user = identity.get("userName") if isinstance(identity, dict) else None
+          if not isinstance(user, str) or not user.strip() or "/" in user:
+              raise SystemExit("La respuesta del Workspace no contiene un usuario válido.")
+          print("Autenticación PAT y conectividad verificadas.")
+
+          # Coincide con workspace.root_path del Bundle publicado en publicacion.
+          root = f"/Workspace/Users/{user}/.bundle/fondo-mivivienda-analytics/publicacion"
+          query = urlencode({"path": f"{root}/state/resources.json", "format": "AUTO"})
+          export = read_json(
+              ["api", "get", f"/api/2.0/workspace/export?{query}"],
+              "El PAT autenticó, pero no pudo leer el estado del Bundle para esa identidad.",
+          )
+          try:
+              resources = json.loads(base64.b64decode(export["content"], validate=True))["state"]
+              job_ids = [
+                  resources[f"resources.jobs.{key}"]["__id__"]
+                  for key in ("medallion", "monitor_drive")
+              ]
+          except (KeyError, TypeError, ValueError):
+              raise SystemExit("El estado remoto no contiene ambos Jobs esperados.") from None
+          if not all(
+              isinstance(job_id, str) and re.fullmatch(r"[1-9][0-9]*", job_id)
+              for job_id in job_ids
+          ) or job_ids[0] == job_ids[1]:
+              raise SystemExit("El estado remoto no contiene dos vinculaciones de Job válidas.")
+          print("Estado remoto leído. Se encontraron las vinculaciones de medallion y monitor_drive.")
+          PY
