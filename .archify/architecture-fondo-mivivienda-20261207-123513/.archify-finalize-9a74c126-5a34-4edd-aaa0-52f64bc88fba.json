@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "running",
+  "type": "architecture",
+  "quality": "showcase",
+  "startedAt": "2026-12-07T17:40:50.847Z",
+  "specification": {
+    "path": "C:\\Users\\andre\\Documents\\fondo-mivivienda-analytics\\.archify\\architecture-fondo-mivivienda-20261207-123513\\candidate.json",
+    "sha256": "6e0cec93d468b567867e1c0f06cee578ce64907f38e57967526ccd0cb115a593",
+    "bytes": 8781
+  },
+  "artifact": {
+    "path": "C:\\Users\\andre\\Documents\\fondo-mivivienda-analytics\\.archify\\architecture-fondo-mivivienda-20261207-123513\\fondo-mivivienda-analytics.html"
+  },
+  "stages": {},
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [],
+  "evidence": {
+    "receipt": "C:\\Users\\andre\\Documents\\fondo-mivivienda-analytics\\.archify\\architecture-fondo-mivivienda-20261207-123513\\fondo-mivivienda-analytics.finalize.json",
+    "summaryReceipt": "C:\\Users\\andre\\Documents\\fondo-mivivienda-analytics\\.archify\\architecture-fondo-mivivienda-20261207-123513\\fondo-mivivienda-analytics.finalize-summary.json"
+  },
+  "visualReview": "not-requested"
+}

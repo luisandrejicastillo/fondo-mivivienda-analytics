@@ -1,0 +1,21 @@
+{
+  "workspace_host": "https://workspace-publicacion.invalid",
+  "perfil": "workspace-ejemplo",
+  "bundle": "fondo-mivivienda-aislado",
+  "catalogo": "creditos_demo_lab",
+  "esquemas": {
+    "bronze": "bronce",
+    "silver": "plata",
+    "gold": "oro",
+    "auditoria": "control"
+  },
+  "volumes": {
+    "data_input": "entrada",
+    "checkpoints": "estado_autoloader"
+  },
+  "conexion_drive": "drive-creditos-ejemplo",
+  "jobs": {
+    "medallion": "creditos-medallion",
+    "monitor_drive": "creditos-monitor-drive"
+  }
+}

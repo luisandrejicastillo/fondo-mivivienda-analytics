@@ -1,0 +1,31 @@
+resources:
+  jobs:
+    monitor_drive:
+      name: fondo-mivivienda-monitor-drive
+      performance_target: STANDARD
+      max_concurrent_runs: 1
+      timeout_seconds: 1800
+      queue:
+        enabled: false
+      schedule:
+        quartz_cron_expression: "0 0 0/6 * * ?"
+        timezone_id: America/Lima
+        pause_status: PAUSED
+      parameters:
+        - name: modo_drive
+          default: simular
+        - name: google_drive_folder_url
+          default: ${var.google_drive_folder_url}
+        - name: creditos_historicos_folder_url
+          default: ${var.creditos_historicos_folder_url}
+        - name: catalogos_folder_url
+          default: ${var.catalogos_folder_url}
+      tasks:
+        - task_key: sondear_drive
+          max_retries: 0
+          notebook_task:
+            notebook_path: ../notebooks/05_MONITOR_GOOGLE_DRIVE.py
+            base_parameters:
+              directorio_codigo: ${workspace.file_path}/notebooks
+              medallion_job_id: ${resources.jobs.medallion.id}
+              id_ejecucion_job: "{{job.run_id}}"

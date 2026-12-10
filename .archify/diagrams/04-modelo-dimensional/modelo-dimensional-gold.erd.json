@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Modelo dimensional Gold · Fondo MIVIVIENDA",
+    "locale": "es",
+    "output": ".archify/diagrams/04-modelo-dimensional/modelo-dimensional-gold.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/luisandrejicastillo/fondo-mivivienda-analytics",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "2a204187c2f8bff5d398fb38f1be87c201bbcb08"
+    },
+    "legend": {
+      "mode": "all",
+      "entries": {
+        "pk": { "label": "PK lógica · sin constraint" },
+        "fk": { "label": "FK lógica · join de Gold" },
+        "one": { "label": "1" },
+        "many": { "label": "N" },
+        "optional": { "label": "0.." }
+      }
+    }
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 68,
+    "gapY": 42
+  },
+  "entities": [
+    {
+      "id": "dim_fecha",
+      "label": "dim_fecha",
+      "sublabel": "Dimensión temporal",
+      "tag": "Tiempo",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        { "name": "id_fecha", "type": "INT", "key": "pk" },
+        { "name": "fecha", "type": "DATE" },
+        { "name": "trimestre", "type": "INT" },
+        { "name": "anio", "type": "INT" },
+        { "name": "mes", "type": "INT" },
+        { "name": "nombre_mes", "type": "STRING" }
+      ],
+      "sources": [
+        { "path": "notebooks/00_SETUP.ipynb", "line": 446, "end_line": 460, "label": "columnas físicas" },
+        { "path": "notebooks/02_INGESTA_GOLD.ipynb", "line": 272, "end_line": 282, "label": "clave natural fecha" },
+        { "path": "notebooks/02_INGESTA_GOLD.ipynb", "line": 541, "end_line": 551, "label": "unicidad de IDs" }
+      ]
+    },
+    {
+      "id": "dim_producto",
+      "label": "dim_producto",
+      "sublabel": "Dimensión de producto",
+      "tag": "Producto",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        { "name": "id_producto", "type": "INT", "key": "pk" },
+        { "name": "producto", "type": "STRING" }
+      ],
+      "sources": [
+        { "path": "notebooks/00_SETUP.ipynb", "line": 463, "end_line": 473, "label": "columnas físicas" },
+        { "path": "notebooks/02_INGESTA_GOLD.ipynb", "line": 322, "end_line": 328, "label": "clave natural producto" },
+        { "path": "notebooks/02_INGESTA_GOLD.ipynb", "line": 541, "end_line": 551, "label": "unicidad de IDs" }
+      ]
+    },
+    {
+      "id": "fact_creditos",
+      "label": "fact_creditos",
+      "sublabel": "Hechos · una observación de snapshot por fila",
+      "tag": "Hechos",
+      "row": 1,
+      "col": 1,
+      "emphasis": true,
+      "attributes": [
+        { "name": "id_credito", "type": "BIGINT" },
+        { "name": "id_fecha", "type": "INT", "key": "fk", "references": "dim_fecha.id_fecha" },
+        { "name": "id_ubicacion", "type": "INT", "key": "fk", "references": "dim_ubicacion.id_ubicacion" },
+        { "name": "id_producto", "type": "INT", "key": "fk", "references": "dim_producto.id_producto" },
+        { "name": "id_ifi", "type": "INT", "key": "fk", "references": "dim_ifi.id_ifi" },
+        { "name": "monto_credito", "type": "DECIMAL(18,2)", "emphasis": true },
+        { "name": "monto_valor_vivienda", "type": "DECIMAL(18,2)", "emphasis": true },
+        { "name": "monto_cuota_inicial", "type": "DECIMAL(18,2)", "emphasis": true },
+        { "name": "tasa", "type": "DECIMAL(5,2)", "emphasis": true },
+        { "name": "plazos", "type": "INT", "emphasis": true },
+        { "name": "ltv", "type": "DECIMAL(8,4)", "emphasis": true },
+        { "name": "_archivo_origen", "type": "STRING" },
+        { "name": "_ingesta_ts", "type": "TIMESTAMP" }
+      ],
+      "sources": [
+        { "path": "notebooks/00_SETUP.ipynb", "line": 422, "end_line": 443, "label": "columnas físicas" },
+        { "path": "notebooks/02_INGESTA_GOLD.ipynb", "line": 622, "end_line": 716, "label": "joins, claves y grano" },
+        { "path": "docs/informe_reproducibilidad.md", "line": 34, "end_line": 50, "label": "validación histórica" }
+      ]
+    },
+    {
+      "id": "dim_ifi",
+      "label": "dim_ifi",
+      "sublabel": "Dimensión IFI",
+      "tag": "IFI",
+      "row": 1,
+      "col": 2,
+      "attributes": [
+        { "name": "id_ifi", "type": "INT", "key": "pk" },
+        { "name": "ifi", "type": "STRING" },
+        { "name": "tipo_ifi", "type": "STRING" }
+      ],
+      "sources": [
+        { "path": "notebooks/00_SETUP.ipynb", "line": 476, "end_line": 487, "label": "columnas físicas" },
+        { "path": "notebooks/02_INGESTA_GOLD.ipynb", "line": 366, "end_line": 372, "label": "clave natural IFI + tipo" },
+        { "path": "notebooks/02_INGESTA_GOLD.ipynb", "line": 541, "end_line": 551, "label": "unicidad de IDs" }
+      ]
+    },
+    {
+      "id": "dim_ubicacion",
+      "label": "dim_ubicacion",
+      "sublabel": "Dimensión geográfica · UBIGEO",
+      "tag": "Geografía",
+      "row": 2,
+      "col": 1,
+      "attributes": [
+        { "name": "id_ubicacion", "type": "INT", "key": "pk" },
+        { "name": "ubigeo", "type": "STRING" },
+        { "name": "departamento", "type": "STRING" },
+        { "name": "provincia", "type": "STRING" },
+        { "name": "distrito", "type": "STRING" }
+      ],
+      "sources": [
+        { "path": "notebooks/00_SETUP.ipynb", "line": 490, "end_line": 503, "label": "columnas físicas" },
+        { "path": "notebooks/02_INGESTA_GOLD.ipynb", "line": 414, "end_line": 444, "label": "clave natural UBIGEO" },
+        { "path": "notebooks/02_INGESTA_GOLD.ipynb", "line": 467, "end_line": 484, "label": "unicidad de UBIGEO" }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "fact_fecha",
+      "from": "fact_creditos",
+      "to": "dim_fecha",
+      "label": "id_fecha",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "toOptional": false,
+      "identifying": false,
+      "variant": "dashed"
+    },
+    {
+      "id": "fact_producto",
+      "from": "fact_creditos",
+      "to": "dim_producto",
+      "label": "id_producto",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "toOptional": false,
+      "identifying": false,
+      "variant": "dashed"
+    },
+    {
+      "id": "fact_ifi",
+      "from": "fact_creditos",
+      "to": "dim_ifi",
+      "label": "id_ifi",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "toOptional": false,
+      "identifying": false,
+      "variant": "dashed"
+    },
+    {
+      "id": "fact_ubicacion",
+      "from": "fact_creditos",
+      "to": "dim_ubicacion",
+      "label": "id_ubicacion",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "toOptional": false,
+      "identifying": false,
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Grano y claves",
+      "items": [
+        "Grano de fact_creditos: una fila por observación incorporada desde snapshots de Silver; no equivale necesariamente a un crédito contractual único.",
+        "id_credito es técnico y no constituye una PK de negocio estable. El DDL no declara PRIMARY KEY ni FOREIGN KEY.",
+        "Los id_* de las dimensiones funcionan como claves primarias lógicas: se generan en Gold y el código comprueba que no estén duplicados.",
+        "Las FK se implementan mediante joins y validaciones de Gold; no son constraints declaradas en Delta.",
+        "Cada observación de hechos debe encontrar una fila en cada dimensión; una dimensión puede no estar referenciada por hechos."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Métricas y campos técnicos",
+      "items": [
+        "monto_credito se suma como monto financiado. Los promedios simples por registro no están ponderados, salvo medida explícita.",
+        "plazos se interpreta en meses; ltv corresponde a monto_credito / monto_valor_vivienda cuando el denominador es válido.",
+        "El tipo o escala de tasa (TEA/TCEA) no se puede confirmar solo con este modelo.",
+        "_archivo_origen y _ingesta_ts son metadatos técnicos de trazabilidad, no atributos de negocio."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Alcance y evidencia",
+      "items": [
+        "El informe de reproducibilidad registra una validación histórica de Medallion y recuentos para las cinco tablas; no se repitieron Jobs ni pruebas para este diagrama.",
+        "No se encontró gold_kpis_generales ni otra tabla agregada con ese nombre en el repositorio; no se inventa ni se conecta una estructura KPI.",
+        "MV_COLOCACIONES está definida como objeto semántico aparte, basada en fact_creditos y las cuatro dimensiones; no es una tabla física Gold. La ejecución actual en Workspace no está verificada."
+      ]
+    }
+  ]
+}

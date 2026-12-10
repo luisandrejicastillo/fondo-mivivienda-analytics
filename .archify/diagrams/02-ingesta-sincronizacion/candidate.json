@@ -1,0 +1,275 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Ingesta y sincronización de archivos fuente",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": ".archify/diagrams/02-ingesta-sincronizacion/ingesta-sincronizacion.html",
+    "repository": {
+      "url": "https://github.com/luisandrejicastillo/fondo-mivivienda-analytics",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "2a204187c2f8bff5d398fb38f1be87c201bbcb08"
+    },
+    "legend": {
+      "mode": "all",
+      "entries": {
+        "external": { "label": "Fuente de archivos" },
+        "backend": { "label": "Proceso implementado" },
+        "cloud": { "label": "Ejecución Databricks" },
+        "database": { "label": "Volumen o auditoría" },
+        "security": { "label": "Control o rechazo" }
+      }
+    }
+  },
+  "lanes": [
+    { "id": "fuentes", "label": "Fuentes" },
+    { "id": "monitor", "label": "Sondeo Drive" },
+    { "id": "promocion", "label": "Promoción y control de recepción" },
+    { "id": "excepciones", "label": "Sin envío", "variant": "exception" },
+    { "id": "rechazos", "label": "Rechazo de validación", "variant": "exception" },
+    { "id": "persistencia", "label": "Ingesta" },
+    { "id": "auditoria-lane", "label": "Auditoría transversal" }
+  ],
+  "phases": [
+    { "id": "origen", "label": "01 · Fuentes", "fromCol": 0, "toCol": 1 },
+    { "id": "comprobacion", "label": "02 · Sondeo y decisión", "fromCol": 2, "toCol": 3, "variant": "security" },
+    { "id": "publicacion", "label": "03 · Lote y recepción", "fromCol": 4, "toCol": 4, "variant": "emphasis" },
+    { "id": "bronze", "label": "04 · Ingesta y auditoría", "fromCol": 5, "toCol": 5, "variant": "emphasis" }
+  ],
+  "groups": [],
+  "mainPath": ["drive", "enumerar", "verificar", "decidir", "preparar", "setup", "bronze"],
+  "semanticChecks": {
+    "requiredPaths": [
+      { "from": "drive", "to": "bronze" },
+      { "from": "historicos", "to": "bronze" }
+    ],
+    "allowedTerminals": ["bronze", "sin_cambios", "ausente", "rechazado", "auditoria"]
+  },
+  "nodes": [
+    {
+      "id": "historicos",
+      "lane": "fuentes",
+      "col": 1,
+      "type": "external",
+      "label": "CSV históricos",
+      "sublabel": "data/raw · carga local",
+      "tag": "E2E validado",
+      "width": 144,
+      "sources": [
+        { "path": "data/README.md", "line": 5, "end_line": 5 },
+        { "path": "docs/informe_reproducibilidad.md", "line": 34, "end_line": 34 }
+      ]
+    },
+    {
+      "id": "drive",
+      "lane": "fuentes",
+      "col": 0,
+      "type": "external",
+      "label": "CSV en Google Drive",
+      "sublabel": "OAuth lectura",
+      "tag": "Implementado · simulado",
+      "width": 144,
+      "sources": [
+        { "path": "resources/monitor_drive.job.yml", "line": 11, "end_line": 27 },
+        { "path": "notebooks/05_MONITOR_GOOGLE_DRIVE.py", "line": 9, "end_line": 31 },
+        { "path": "docs/informe_reproducibilidad.md", "line": 108, "end_line": 108 }
+      ]
+    },
+    {
+      "id": "enumerar",
+      "lane": "monitor",
+      "col": 1,
+      "type": "backend",
+      "label": "Enumerar CSV",
+      "sublabel": "CSV + metadatos",
+      "tag": "Código actual",
+      "width": 144,
+      "sources": [
+        { "path": "notebooks/drive_fuente.py", "line": 85, "end_line": 106 },
+        { "path": "notebooks/sincronizar_drive.py", "line": 120, "end_line": 143 }
+      ]
+    },
+    {
+      "id": "verificar",
+      "lane": "monitor",
+      "col": 2,
+      "type": "security",
+      "label": "Integridad + SHA",
+      "sublabel": "versión · esquema · SHA-256",
+      "tag": "Código actual",
+      "width": 144,
+      "sources": [
+        { "path": "notebooks/sincronizar_drive.py", "line": 146, "end_line": 171 },
+        { "path": "notebooks/drive_fuente.py", "line": 27, "end_line": 70 },
+        { "path": "notebooks/drive_fuente.py", "line": 109, "end_line": 135 }
+      ]
+    },
+    {
+      "id": "decidir",
+      "lane": "monitor",
+      "col": 3,
+      "type": "backend",
+      "label": "Decidir cambios",
+      "tag": "Implementado · ensayado",
+      "width": 144,
+      "sources": [
+        { "path": "scripts/planificar_sincronizacion_drive.py", "line": 23, "end_line": 68 },
+        { "path": "docs/informe_reproducibilidad.md", "line": 67, "end_line": 99 },
+        { "path": "notebooks/sincronizar_drive.py", "line": 347, "end_line": 353 }
+      ]
+    },
+    {
+      "id": "preparar",
+      "lane": "monitor",
+      "col": 4,
+      "type": "cloud",
+      "label": "Preparar lote",
+      "sublabel": "Hash · manifiesto · Job",
+      "tag": "Código actual",
+      "width": 144,
+      "sources": [
+        { "path": "notebooks/sincronizar_drive.py", "line": 283, "end_line": 317 },
+        { "path": "notebooks/sincronizar_drive.py", "line": 347, "end_line": 382 },
+        { "path": "docs/informe_reproducibilidad.md", "line": 67, "end_line": 83 }
+      ]
+    },
+    {
+      "id": "setup",
+      "lane": "promocion",
+      "col": 4,
+      "type": "backend",
+      "label": "incoming + SETUP",
+      "sublabel": "SHA · clasificar · auditar",
+      "tag": "Implementado · ensayo",
+      "width": 144,
+      "sources": [
+        { "path": "notebooks/sincronizar_drive.py", "line": 210, "end_line": 280 },
+        { "path": "notebooks/00_SETUP.ipynb", "line": 547, "end_line": 549 },
+        { "path": "notebooks/00_SETUP.ipynb", "line": 1284, "end_line": 1321 }
+      ]
+    },
+    {
+      "id": "bronze",
+      "lane": "persistencia",
+      "col": 5,
+      "type": "database",
+      "label": "Auto Loader → Bronze",
+      "sublabel": "Delta raw · checkpoints",
+      "tag": "Implementado · ensayo",
+      "width": 144,
+      "sources": [
+        { "path": "notebooks/01_INGESTA_SILVER.ipynb", "line": 132, "end_line": 173 },
+        { "path": "notebooks/01_INGESTA_SILVER.ipynb", "line": 241, "end_line": 246 },
+        { "path": "docs/informe_reproducibilidad.md", "line": 34, "end_line": 34 }
+      ]
+    },
+    {
+      "id": "auditoria",
+      "lane": "auditoria-lane",
+      "col": 5,
+      "type": "database",
+      "label": "Auditoría ETL",
+      "sublabel": "SONDEO · SETUP · Bronze",
+      "tag": "Implementado",
+      "width": 144,
+      "sources": [
+        { "path": "notebooks/sincronizar_drive.py", "line": 25, "end_line": 31 },
+        { "path": "notebooks/00_SETUP.ipynb", "line": 1284, "end_line": 1325 },
+        { "path": "notebooks/01_INGESTA_SILVER.ipynb", "line": 647, "end_line": 653 }
+      ]
+    },
+    {
+      "id": "sin_cambios",
+      "lane": "excepciones",
+      "col": 4,
+      "type": "backend",
+      "icon": "stop",
+      "label": "Sin cambios válidos",
+      "sublabel": "NO_HACER_NADA",
+      "tag": "Ensayado",
+      "width": 144,
+      "sources": [
+        { "path": "notebooks/sincronizar_drive.py", "line": 347, "end_line": 353 },
+        { "path": "docs/informe_reproducibilidad.md", "line": 85, "end_line": 91 }
+      ]
+    },
+    {
+      "id": "ausente",
+      "lane": "excepciones",
+      "col": 5,
+      "type": "security",
+      "icon": "waiting",
+      "label": "Archivo ausente",
+      "sublabel": "REPORTAR · sin baja",
+      "tag": "Retiro aprobado",
+      "width": 144,
+      "sources": [
+        { "path": "scripts/planificar_sincronizacion_drive.py", "line": 66, "end_line": 68 },
+        { "path": "docs/informe_reproducibilidad.md", "line": 93, "end_line": 101 }
+      ]
+    },
+    {
+      "id": "rechazado",
+      "lane": "rechazos",
+      "col": 4,
+      "type": "security",
+      "icon": "failure",
+      "label": "Rechazado / BLOQUEAR",
+      "sublabel": "BLOQUEAR · no_clasificados",
+      "tag": "No va a Bronze",
+      "width": 144,
+      "sources": [
+        { "path": "notebooks/drive_fuente.py", "line": 27, "end_line": 70 },
+        { "path": "notebooks/00_SETUP.ipynb", "line": 547, "end_line": 549 },
+        { "path": "notebooks/00_SETUP.ipynb", "line": 1112, "end_line": 1131 }
+      ]
+    }
+  ],
+  "edges": [
+    { "id": "drive-enumerar", "from": "drive", "to": "enumerar", "label": "listar", "variant": "dashed", "role": "main" },
+    { "id": "enumerar-verificar", "from": "enumerar", "to": "verificar", "label": "metadatos", "variant": "default", "role": "main" },
+    { "id": "verificar-decidir", "from": "verificar", "to": "decidir", "label": "válido + SHA", "variant": "security", "role": "main" },
+    { "id": "decidir-preparar", "from": "decidir", "to": "preparar", "label": "PREPARAR", "variant": "emphasis", "role": "main" },
+    { "id": "preparar-setup", "from": "preparar", "to": "setup", "label": "lote", "variant": "emphasis", "role": "main" },
+    { "id": "historicos-setup", "from": "historicos", "to": "setup", "label": "carga manual", "variant": "dashed", "role": "branch" },
+    { "id": "setup-bronze", "from": "setup", "to": "bronze", "label": "aceptado", "variant": "emphasis", "role": "main" },
+    { "id": "setup-auditoria", "from": "setup", "to": "auditoria", "label": "inventario", "variant": "dashed", "role": "branch" },
+    { "id": "bronze-auditoria", "from": "bronze", "to": "auditoria", "label": "ETL", "variant": "dashed", "role": "branch" },
+    { "id": "sin-cambios", "from": "decidir", "to": "sin_cambios", "label": "SIN_CAMBIOS", "variant": "dashed", "role": "branch" },
+    { "id": "ausencia", "from": "decidir", "to": "ausente", "label": "ausente", "variant": "security", "role": "branch" },
+    { "id": "rechazo-setup", "from": "setup", "to": "rechazado", "label": "inválido", "variant": "security", "role": "error" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Estado y alcance",
+      "items": [
+        "Monitor de Google Drive — Implementado y probado en modo simulación.",
+        "El Job está PAUSED y simular es el modo predeterminado; el sondeo evalúa escenarios sin crear lotes ni enviar ejecuciones.",
+        "Antecedente: la versión original fue validada funcionalmente E2E. El informe actual documenta reconstrucción y ensayos; no se afirma que todo se volvió a probar tras reorganizar el repositorio.",
+        "Pendiente: activación y validación productiva posterior a la reorganización; no verificadas.",
+        "Propuesto: mejoras descritas en el informe siguen en evaluación y no forman parte del flujo implementado."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Reglas de aceptación",
+      "items": [
+        "El listado incompleto no habilita decisiones de ausencia; la planificación exige listado completo.",
+        "Exclusiones activas o cambios en la base Medallion cancelan la promoción del lote.",
+        "La ausencia se reporta; el retiro lógico requiere solicitud aprobada independiente.",
+        "El rechazo de SETUP bloquea la ingesta posterior y conserva un archivo nuevo en no_clasificados.",
+        "La auditoría registra eventos del sondeo, validación de SETUP e ingesta Bronze."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Estados del sondeo",
+      "items": [
+        "NUEVO · MODIFICADO · SIN_CAMBIOS · AUSENTE_EN_DRIVE"
+      ]
+    }
+  ]
+}

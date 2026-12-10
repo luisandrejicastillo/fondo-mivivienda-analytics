@@ -1,0 +1,71 @@
+resources:
+  jobs:
+    medallion:
+      name: fondo-mivivienda-medallion
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
+      parameters:
+        - name: accion
+          default: ingesta
+        - name: id_solicitud
+          default: ""
+        - name: lote_drive
+          default: ""
+      tasks:
+        - task_key: preparar
+          max_retries: 0
+          notebook_task:
+            notebook_path: ../notebooks/03_CONTROL_RETIROS.ipynb
+            base_parameters:
+              fase_control: preparar
+              directorio_codigo: ${workspace.file_path}/notebooks
+              archivo_ddl: ${workspace.file_path}/sql/crear_control_retiros_snapshot.sql
+              id_ejecucion_job: "{{job.run_id}}"
+        - task_key: continuar
+          depends_on:
+            - task_key: preparar
+          condition_task:
+            op: EQUAL_TO
+            left: "{{tasks.preparar.values.ejecutar_pipeline}}"
+            right: "si"
+        - task_key: setup
+          depends_on:
+            - task_key: continuar
+              outcome: "true"
+          max_retries: 0
+          notebook_task:
+            notebook_path: ../notebooks/00_SETUP.ipynb
+            base_parameters:
+              directorio_codigo: ${workspace.file_path}/notebooks
+              id_ejecucion_job: "{{job.run_id}}"
+        - task_key: silver
+          depends_on:
+            - task_key: setup
+          max_retries: 0
+          notebook_task:
+            notebook_path: ../notebooks/01_INGESTA_SILVER.ipynb
+            base_parameters:
+              directorio_codigo: ${workspace.file_path}/notebooks
+              id_ejecucion_job: "{{job.run_id}}"
+        - task_key: gold
+          depends_on:
+            - task_key: silver
+          max_retries: 0
+          notebook_task:
+            notebook_path: ../notebooks/02_INGESTA_GOLD.ipynb
+            base_parameters:
+              directorio_codigo: ${workspace.file_path}/notebooks
+              id_ejecucion_job: "{{job.run_id}}"
+        - task_key: cerrar
+          depends_on:
+            - task_key: preparar
+            - task_key: gold
+          run_if: ALL_DONE
+          max_retries: 0
+          notebook_task:
+            notebook_path: ../notebooks/03_CONTROL_RETIROS.ipynb
+            base_parameters:
+              fase_control: cerrar
+              directorio_codigo: ${workspace.file_path}/notebooks
+              id_ejecucion_job: "{{job.run_id}}"

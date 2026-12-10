@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "running",
+  "type": "explainer",
+  "quality": "showcase",
+  "startedAt": "2026-12-10T15:39:53.709Z",
+  "specification": {
+    "path": "C:\\Users\\andre\\Documents\\fondo-mivivienda-analytics\\.archify\\diagrams\\05-consumo-analitico\\consumo-stage.archify.md",
+    "sha256": "a97299b84af312f8b855a98f47a7ac942ab24786a369ca6ffed384b9ce432a67",
+    "bytes": 1471
+  },
+  "artifact": {
+    "path": "C:\\Users\\andre\\Documents\\fondo-mivivienda-analytics\\.archify\\diagrams\\05-consumo-analitico\\consumo-stage.html"
+  },
+  "stages": {
+    "browser-check": {
+      "status": "not-run",
+      "execution": "not-requested"
+    }
+  },
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  },
+  "diagnostics": [],
+  "evidence": {
+    "receipt": "C:\\Users\\andre\\Documents\\fondo-mivivienda-analytics\\.archify\\diagrams\\05-consumo-analitico\\consumo-stage-review\\consumo-stage.finalize.json",
+    "summaryReceipt": "C:\\Users\\andre\\Documents\\fondo-mivivienda-analytics\\.archify\\diagrams\\05-consumo-analitico\\consumo-stage-review\\consumo-stage.finalize-summary.json"
+  },
+  "visualReview": "not-requested"
+}

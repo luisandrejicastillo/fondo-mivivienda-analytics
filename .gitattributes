@@ -1,0 +1,5 @@
+* text=auto eol=lf
+# Los CSV históricos y los fixtures se identifican por el SHA-256 de sus bytes.
+*.csv -text
+# Conserva CRLF y espacios de los archivos históricos tal como se distribuyen.
+data/raw/*.csv -whitespace

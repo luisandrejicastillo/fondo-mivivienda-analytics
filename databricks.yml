@@ -1,0 +1,58 @@
+bundle:
+  name: fondo-mivivienda-analytics
+
+include:
+  - resources/medallion.job.yml
+  - resources/monitor_drive.job.yml
+
+variables:
+  google_drive_folder_url:
+    description: URL de la carpeta raíz FONDO_MIVIVIENDA_DATA.
+    default: ""
+  creditos_historicos_folder_url:
+    description: URL directa de la subcarpeta CREDITOS_HISTORICOS.
+    default: ""
+  catalogos_folder_url:
+    description: URL directa de la subcarpeta CATALOGOS.
+    default: ""
+
+sync:
+  # Volver a incluir estos directorios en el Bundle generado bajo .local/.
+  # exclude limita la sincronización a los archivos autorizados de cada directorio.
+  # Los CSV de data/raw se cargan directamente al Volume, fuera del Bundle.
+  include:
+    - 'notebooks/**'
+    - 'scripts/**'
+    - 'sql/**'
+  exclude:
+    - '/*'
+    - '!/notebooks/'
+    - '/notebooks/*'
+    - '!/notebooks/00_SETUP.ipynb'
+    - '!/notebooks/01_INGESTA_SILVER.ipynb'
+    - '!/notebooks/02_INGESTA_GOLD.ipynb'
+    - '!/notebooks/03_CONTROL_RETIROS.ipynb'
+    - '!/notebooks/retiros_snapshot.py'
+    - '!/notebooks/04_TEST_GOOGLE_DRIVE.ipynb'
+    - '!/notebooks/05_MONITOR_GOOGLE_DRIVE.py'
+    - '!/notebooks/drive_fuente.py'
+    - '!/notebooks/sincronizar_drive.py'
+    - '!/notebooks/publicacion_volume.py'
+    - '!/scripts/'
+    - '/scripts/*'
+    - '!/scripts/planificar_sincronizacion_drive.py'
+    - '!/sql/'
+    - '/sql/*'
+    - '!/sql/crear_control_retiros_snapshot.sql'
+
+targets:
+  publicacion:
+    default: true
+    mode: development
+    presets:
+      jobs_max_concurrent_runs: 1
+    workspace:
+      # Sustituir solo cuando se apruebe un Workspace de pruebas independiente.
+      host: https://workspace-publicacion.invalid
+      profile: workspace-ejemplo
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
