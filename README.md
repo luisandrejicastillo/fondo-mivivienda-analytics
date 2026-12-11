@@ -257,13 +257,13 @@ Las capturas de referencia complementan la documentación y muestran las experie
 
 **Databricks Genie**
 
-![Consulta analítica en Genie](docs/evidence/genie/01_consulta_ifi_01.jpeg)
+![Consulta analítica en Genie](docs/evidence/genie/01_consulta_ifi_1.jpeg)
 
-![Consulta analítica en Genie](docs/evidence/genie/01_consulta_ifi_02.jpeg)
+![Consulta analítica en Genie](docs/evidence/genie/01_consulta_ifi_2.jpeg)
 
-![Consulta analítica en Genie](docs/evidence/genie/01_consulta_ifi_03.jpeg)
+![Consulta analítica en Genie](docs/evidence/genie/01_consulta_ifi_3.jpeg)
 
-![Consulta analítica en Genie](docs/evidence/genie/01_consulta_ifi_04.jpeg)
+![Consulta analítica en Genie](docs/evidence/genie/01_consulta_ifi_4.jpeg)
 
 Los diagramas HTML y las capturas visuales deben incorporarse al control de versiones para que sus enlaces y recursos estén disponibles desde GitHub.
 
