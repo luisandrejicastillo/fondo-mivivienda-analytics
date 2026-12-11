@@ -253,7 +253,7 @@ Las capturas de referencia complementan la documentación y muestran las experie
 
 **Power BI**
 
-![Vista general del dashboard](docs/evidence/powerbi/Panorama%20General.jpeg)
+![Vista general del dashboard](docs/evidence/powerbi/Entidades.jpeg)
 
 **Databricks Genie**
 
