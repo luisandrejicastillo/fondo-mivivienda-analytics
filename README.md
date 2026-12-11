@@ -253,11 +253,17 @@ Las capturas de referencia complementan la documentación y muestran las experie
 
 **Power BI**
 
-![Vista general del dashboard](docs/evidence/powerbi/Panorama%20General.jpeg)
+![Vista general del dashboard](docs/evidence/powerbi/Entidades.jpeg)
 
 **Databricks Genie**
 
 ![Consulta analítica en Genie](docs/evidence/genie/01_consulta_ifi_01.jpeg)
+
+![Consulta analítica en Genie](docs/evidence/genie/01_consulta_ifi_02.jpeg)
+
+![Consulta analítica en Genie](docs/evidence/genie/01_consulta_ifi_03.jpeg)
+
+![Consulta analítica en Genie](docs/evidence/genie/01_consulta_ifi_04.jpeg)
 
 Los diagramas HTML y las capturas visuales deben incorporarse al control de versiones para que sus enlaces y recursos estén disponibles desde GitHub.
 
